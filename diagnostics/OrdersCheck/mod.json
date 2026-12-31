@@ -1,0 +1,1 @@
+{"id":"orders_check","name":"Orders Check (Sandbox diagnostic)","version":"0.2.0","description":"Infantry orders, vehicle logistics and visible button report. No orders or hotkey overrides.","author":"Orders Check","battle_process":"works","entry":"main.gd","depends":[],"packs":[],"patches":""}

@@ -1,0 +1,10 @@
+.godot/
+*.gd.uid
+*.log
+*.mp4
+*.pck
+*.dll
+*.exe
+*.zip
+*.bundle
+.DS_Store

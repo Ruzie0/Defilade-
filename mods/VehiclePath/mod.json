@@ -1,0 +1,1 @@
+{"id":"vehicle_path","name":"Vehicle Path","version":"0.1.2","author":"Vehicle Path | adapted from Helldiver-Panda","description":"Ctrl + left drag to draw a route. Optional R to reverse to cursor.","priority":55,"depends":[],"entry":"main.gd","packs":[],"patches":""}
