@@ -1,0 +1,30 @@
+Team Engagement 0.1.1 | Offline Sandbox
+Close Defilade. Replace the TeamEngagement folder in Defilade/mods with
+the one in this ZIP. Enable with DefiladeSE. Disable TeamTools for this
+test to avoid a duplicate readout and conflicting Shift + right-click.
+To roll back, replace the folder with the original 0.1.0 package and
+restore the previous mod settings.
+
+Select one launcher team and hover a suitable enemy vehicle (airborne
+helicopter for MANPADS). Shift + right-click pins or releases the readout.
+Use normal game orders to attack. The gold line means attack_hull matched
+the pin at the last sample. It does not confirm missile lock. Distance
+is not firing clearance. The previous diagnostic details remain in
+TeamEngagement.txt in Godot user data.
+
+Revision from TeamEngagement 0.1.0
+The replay shows two lower-right labels. TeamTools 0.1.4 draws Line OFF
+even with its lines hidden. Both used the same lower-right offset.
+main.gd now displays a larger, dark, click-through upper-centre label
+only with a target. Hull text stays in the log. No edits to range logic,
+orders or other mods. mod.json updates version. README.txt replaces
+the previous instructions, archived as HISTORY.txt. mod.cfg unchanged.
+
+Godot 4.8 headless checks passed for parsing, sample label bounds at
+1280x720, 1920x1080, 2560x1440 and 3440x1440, mouse pass-through setting,
+inactive hiding, mock hull comparisons, logging and mock reach.
+In Sandbox check readability with the unit card open, hover, pin,
+move the pointer away, unpin and move off target. Check for overlap
+at your UI scale. No live game or multiplayer verification.
+Existing limitations include off-screen pin loss, provisional rooftop
+estimates and an unreliable RPG maximum (420 m ref is a script value).

@@ -1,0 +1,37 @@
+Team Engagement 0.1.0 | Offline Sandbox diagnostic
+
+Close the game. Disable TeamTools for this test because it uses the same
+shortcut. Extract TeamEngagement into Defilade/mods and enable with DefiladeSE.
+Rollback by disabling/removing TeamEngagement and restoring the previous
+TeamTools setting. The original TeamTools 0.1.4 archive remains unchanged.
+
+Select a single MANPADS team. Hover a visible flying enemy helicopter.
+Shift + right-click once to pin, again to release. This consumes the shortcut
+and does not order fire. Keep the target on screen and the same team selected.
+The pin can clear if picking fails. Use normal game controls to issue a native
+attack order separately. Watch whether Hull changes before and after the
+order, while moving, when stopped and after firing. Compare a stationary
+test just outside and just inside the displayed range. Repeat with ATGM and
+RPG against a ground vehicle. Check for movement caused by native orders.
+Record the screen and copy TeamEngagement.txt from Godot user data before
+the next session (search %APPDATA%). The first sample replaces the old log.
+Samples every 250 ms or on state change, capped at 1800. Limit 0 means unknown.
+TeamEngagement-profile.txt contains additional range diagnostics.
+
+Gold / Hull match means the selected operator's attack_hull references the
+pinned vehicle. Other means another object, none means null, unknown means
+unavailable or unrecognised. None of these proves seeker lock or permission
+to fire. Solid indicates inside the displayed band unless flagged packed or
+empty. Dashed indicates otherwise. No line of sight check. RPG ref, ATGM
+minimum and roof estimates are provisional. Mixed selections can switch
+operators. No forced targeting, pursuit, firing, range edits or smoke controls.
+
+Revision 0.1.0
+Source: TeamTools 0.1.4 Sandbox. Compared PeekReturn 0.6.3 and OrdersCheck
+0.3 diagnostics. New main.gd isolates launcher display and adds hull comparison
+and logging. New mod.json provides independent identity. mod.cfg copied.
+README.txt added. No existing mod edited.
+Godot 4.8 headless parse and mock checks covered four hull states, log output,
+mock MANPADS reach and missing API guard. No Defilade runtime, input, UI,
+weapon behaviour, installation or multiplayer test performed. Verify in
+offline Sandbox only. The native attack command implementation was unavailable.

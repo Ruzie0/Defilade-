@@ -1,4 +1,6 @@
-# Defilade mods
+# Defilade mods — R2
+
+Read [HANDOVER.md](HANDOVER.md) for the source audit, known limitations and next verification steps.
 
 Each folder is a separate script mod. Choose the ones appropriate for your game mode. The original release files and notices are preserved.
 
@@ -8,7 +10,8 @@ Each folder is a separate script mod. Choose the ones appropriate for your game 
 | [VehicleFireControl](mods/VehicleFireControl/README.txt) | 0.3.4 | Range lines and Shift + right-click AA range pin | Client-side overlay. Live PvP unverified |
 | [VehiclePath](mods/VehiclePath/README.txt) | 0.1.2 | Ctrl + left drag routes and optional R reverse to cursor | Solo and eligible AI co-op host |
 | [EnhancedOrders](mods/EnhancedOrders/README.txt) | 0.1.3 | TAB command wheel and fire-mode display for New Orders | Offline Sandbox |
-| [OrdersCheck](diagnostics/OrdersCheck/README.txt) | 0.2.0 | Optional inventory of order interfaces | Offline Sandbox diagnostics |
+| [TeamEngagement](mods/TeamEngagement/README.txt) | 0.1.5 | Launcher ranges and visual pin only | Offline Sandbox |
+| [OrdersCheck](diagnostics/OrdersCheck/README.txt) | 0.3.1 | Optional launcher interface report | Offline Sandbox diagnostics |
 
 ## Installation
 
@@ -16,7 +19,7 @@ Close Defilade and move previous versions of your chosen mods outside the game's
 
 Disable BattlefieldLoot when using PeekReturn or VehiclePath. Install OrdersCheck only for diagnostics. The game, mod loader, replays and personal logs are excluded.
 
-For a private PvP test, use VehicleFireControl alone. The AA pin measures distance and issues no attack order. Check the rules of the event before using any mod in competition.
+Leave TeamTools removed. Do not install the diagnostics folder as a gameplay mod. The AA pin measures distance and issues no attack order. Check the rules of the event before using any mod in competition.
 
 ## Credits
 

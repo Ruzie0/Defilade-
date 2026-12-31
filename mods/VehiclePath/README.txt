@@ -26,7 +26,7 @@ R bindings. Native keyboard polling and physical movement need live testing.
 Optional PeekReturn 0.6.4 handles Ctrl-drag for its supported vehicles when
 active, preserving Smart Peek. R to cursor replaces its active movement and
 turns off Smart Peek and Wait Until Clear for that vehicle. Re-enable as needed.
-Vehicle Fire Control 0.3.1 is optional. The strip sits above its panel.
+Vehicle Fire Control 0.3.4 is optional. The strip sits above its panel.
 Designed for solo and eligible AI co-op host play. No guest order relay or PvP.
 Tested with simulated Godot 4.8 vehicle and session objects only.
 

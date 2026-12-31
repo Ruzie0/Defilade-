@@ -1,0 +1,29 @@
+Team Engagement 0.1.4 | Offline Sandbox
+Close Defilade. Replace the TeamEngagement folder in Defilade/mods with
+the one in this ZIP. Leave TeamTools removed. Restore the saved 0.1.3
+folder to roll back. Requires DefiladeSE.
+
+Select a MANPADS, RPG or ATGM team. Hover a compatible enemy vehicle.
+Shift + right-click pins it. Repeat over that target or click Cancel pin
+under the upper-centre readout. Cancellation clears the visual pin only.
+If still hovering the vehicle, the hover range may remain. Native orders
+are unchanged. Gold indicates attack_hull matched at the last sample.
+No lock or fire order is issued. Selection changes, moving off screen
+and failed target rechecks can still clear the pin. RPG maximum remains
+an unreliable reference. This build does not change range calculations.
+
+Revision from 0.1.3
+Two instances in one process created HUDs, one via fallback and one
+with an injected API. Both received some clicks with no target. The
+cause of the duplicate loading is unknown. main.gd now elects one
+controller per scene tree, preferring the injected API. A standby
+can take over on exit. Added Cancel pin and input-014 tracing.
+mod.json version updated. Previous README retained as REVISION-013.txt.
+
+Godot 4.8 headless mocks passed for two startup paths, duplicate
+suppression, failover, hover, pin and release, simulated button click,
+pause and online guards, four label layouts and hull comparisons.
+No live 0.1.4 or multiplayer test. Verify one readout, pin a moving
+target, move the pointer away and click Cancel pin. Check PIN disappears
+and ordinary game orders are unaffected. TeamEngagement-input-014.txt
+in Godot user data records controller changes if needed.

@@ -1,0 +1,21 @@
+Team Engagement 0.1.2 | Offline Sandbox diagnostic
+Source 0.1.1. Close Defilade and replace the TeamEngagement folder in
+Defilade/mods with the folder from this archive. Enable in DefiladeSE.
+Leave TeamTools removed. No other modules required. Roll back by replacing
+this folder with the retained 0.1.1 or 0.1.0 archive.
+
+In an active offline Sandbox fight select only a MANPADS team. Look for
+the upper-centre hover prompt. Hover a visible airborne enemy helicopter,
+then Shift + right-click once. Check for PIN. Repeat to release.
+Search %APPDATA% for TeamEngagement-input-012.txt and save it before
+restarting. It records up to 400 entries per instance, starting at mod
+initialisation. If absent, check loader status and Godot errors. Absence
+alone does not prove a load failure.
+
+main.gd restores the selection hint suppressed in 0.1.1 and traces startup,
+eligibility, HUD state, input, rejection and pin rechecks. mod.json bumps
+the version. Previous README saved as REVISION-011.txt. Other files unchanged.
+Godot 4.8 headless parse, layout checks, mock hull comparisons and mock
+viewport input for selection, hover, pin and release passed. No live game
+or multiplayer verification. The live failure is unresolved. No interactive
+panel or attack command is included. Prior range limitations still apply.

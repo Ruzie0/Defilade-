@@ -1,0 +1,28 @@
+Team Engagement 0.1.3 | Offline Sandbox startup diagnostic
+Source 0.1.2. Close Defilade, replace Defilade/mods/TeamEngagement with
+the folder in this archive and enable in DefiladeSE. Leave TeamTools
+removed. Restore the saved 0.1.2 archive to roll back.
+
+In an active, unpaused Sandbox fight select just a MANPADS team. Check
+for the upper-centre hover prompt and hover a visible airborne enemy
+helicopter. Shift + right-click once to pin, again to release. Check
+that PIN appears and clears. This is a visual pin only. If it fails,
+search %APPDATA% for TeamEngagement-input-013.txt. The trace appends
+across launches and includes process and instance IDs.
+
+Evidence and changes
+The 0.1.2 trace recorded processing and three inputs without init or HUD
+creation. Skipping _mod_init reproduced the first rejection in a mock.
+The actual loader path is unconfirmed. main.gd creates the HUD once
+from either startup path. Without an injected API it checks the
+DefiladeSE root for get_game and is_online_mp, as defined in the supplied
+DefiladeSE 1.3.2 source. Missing service, pause and online checks still
+block use and have separate log messages. mod.json updates the version.
+Prior README preserved as REVISION-012.txt. No range or order changes.
+
+Godot 4.8 headless parse and mocks passed for injected and fallback
+services, repeated setup, hover, pin and release, missing service,
+pause and online rejection, four layout sizes and hull comparisons.
+No live game or multiplayer test. Requires DefiladeSE in the battle
+process. No interactive context panel. Existing range limitations remain,
+including the unreliable RPG reference maximum.
