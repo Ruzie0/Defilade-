@@ -1,1 +1,1 @@
-{"id":"team_engagement","name":"Team Engagement | Sandbox diagnostic","version":"0.1.5","description":"Launcher range panel and visual target pin","battle_process":"works","entry":"main.gd","author":"Team Tools","depends":[],"packs":[],"patches":""}
+{"id":"team_engagement","name":"Team Engagement | Sandbox diagnostic","version":"0.1.8","description":"Launcher range panel and visual pin with movement and rooftop RPG estimates","battle_process":"works","entry":"main.gd","author":"Team Tools","depends":[],"packs":[],"patches":""}

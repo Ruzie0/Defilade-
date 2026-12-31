@@ -1,0 +1,43 @@
+Team Engagement 0.1.7 | Offline Sandbox diagnostic
+Source 0.1.6 Sandbox. Requires DefiladeSE. Close the game and replace
+only mods/TeamEngagement with this folder. Keep TeamTools removed.
+Rollback by replacing this folder from TeamEngagement-0.1.6-Sandbox.zip.
+
+Evidence from 0.1.6, replay 00-38-06 and corresponding logs
+Four pins on one aircraft. The first ended on command/selection loss
+before the clip. Two native target rechecks failed, including one with
+the aircraft still on screen near 19 s. Final target became unavailable
+as it crashed. No logged selection reduction. All 135 samples reported
+160 m, hull=none and order=0. These fields cannot verify a missile lock.
+
+Changes
+main.gd retries a failed helicopter hover check for up to 750 ms
+(an experimental interval). During this time the line and distance
+are suppressed. Only the same aircraft can recover the visual pin.
+No change to ground target rechecks, weapon ranges or native orders.
+Other checks including selection, screen bounds and launcher eligibility
+still apply. No eligible launcher means immediate release. The new
+TeamEngagement-input-017.txt trace distinguishes no eligible pick from
+a different vehicle at retry start, recovery time and timeout.
+TeamEngagement.txt adds body_rockets when the soldier exposes an integer.
+Its relationship to MANPADS ammunition is unverified.
+mod.json updates version and description. README.txt updated and the
+previous README retained as REVISION-016.txt.
+
+Tests
+Godot 4.8 headless entry check and simulated tests passed for same-target
+recovery, different vehicle, timeout, cancellation during retry, selection
+reduction, reordering, switching teams of soldiers, Shift+RMB toggle,
+hidden/dead/off-screen target, incompatible launcher, empty selection
+and online guard. No Defilade runtime or multiplayer tests.
+The native reason for a missed hover check remains unknown. A sustained
+miss still releases the pin. This visual aid does not force engagement.
+
+In-game verification
+Select MANPADS and Shift+right-click an enemy helicopter. Move the pointer
+away. Keep the aircraft on screen as it moves across trees and past
+160 m. Watch for Rechecking target and whether PINNED returns. Check
+Cancel Pin, deselection and aircraft destruction. Compare the rocket
+counter on the unit card to body_rockets if present. Save the replay and
+both user:// logs before the next run. TeamEngagement.txt is overwritten
+on the next session's first sample.

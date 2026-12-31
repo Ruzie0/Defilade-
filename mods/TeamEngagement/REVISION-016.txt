@@ -1,0 +1,46 @@
+Team Engagement 0.1.6 | Offline Sandbox diagnostic
+Source R2, Ruzie0/Defilade- mods/TeamEngagement 0.1.5
+Close Defilade. Replace only mods/TeamEngagement with the TeamEngagement
+folder in this archive. Requires DefiladeSE. Keep TeamTools removed.
+Rollback by replacing that folder with TeamEngagement-0.1.5-Sandbox.zip's
+TeamEngagement folder.
+
+Revision
+main.gd now checks membership instead of requiring identical selection
+arrays. Selection order can change and members can drop out. Adding any
+member, including reselecting a removed member, clears the pin. A manual
+subset selection and a casualty are indistinguishable here. At least
+one eligible launcher must remain. The native visibility and hover checks
+still apply. An empty selection even for one sampled update clears the pin.
+TeamEngagement-input-016.txt records selection reductions and release
+reasons (400 trace entries per controller). TeamEngagement.txt records
+pinned observations and is rewritten on the first sample. Copy both
+before another run. Both are in Godot's user:// data directory.
+mod.json updates version and description. README.txt updated. Previous
+README saved as REVISION-015.txt. REVISION-014.txt unchanged.
+
+Evidence and limits
+00-22-31 replay shows PINNED at 3.5 s and unpinned at 4 s. The cause
+cannot be read from the footage. The panel showed 145 m in this case.
+Range calculations, controls and firing behaviour are unchanged.
+The pin only tracks a visual target. Gold line indicates attack_hull
+agreement, which cannot establish lock or priority. No orders issued.
+RPG range remains a reference. No in-game or multiplayer verification.
+
+Tests performed with stock Godot 4.8 headless
+Entry script check passed. Mock MANPADS selection reduced from two to
+one lost its pin on 0.1.5 and kept it on 0.1.6. Mock checks passed for
+reordering, unrelated selection, Shift+right-click toggle, Cancel Pin
+signal, hidden/dead/off-screen target, failed target recheck, incompatible
+launchers, empty selection and online guard. No real game AI in tests.
+
+Sandbox verification
+1. Select two compatible soldiers. Shift+right-click a visible airborne
+   helicopter. Move the cursor away, checking PINNED and Cancel Pin.
+2. Reduce selection to one original launcher without clearing selection.
+   Repeat under fire. Compare the input log with the unit card and video.
+3. Change to a different team. Check release. Re-pin and test both
+   cancellation methods. Repeat against ground vehicles with ATGM and RPG.
+4. For native behaviour, record two visible helicopters with one pinned.
+   Compare actual shots, ammo changes and hull observations. Record an
+   unpinned control run. A shot alone cannot establish forced priority.

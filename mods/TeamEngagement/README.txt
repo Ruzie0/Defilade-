@@ -1,27 +1,38 @@
-Team Engagement 0.1.5 | Offline Sandbox
-Close Defilade. Replace only mods/TeamEngagement with this folder.
-Use DefiladeSE. Leave TeamTools removed. No vehicle mod is required.
-Roll back with the retained TeamEngagement-0.1.4-Sandbox.zip.
+Team Engagement 0.1.8 | Offline Sandbox diagnostic
+Source TeamEngagement-0.1.7-Sandbox.zip. Close Defilade and replace only
+mods/TeamEngagement with this archive's TeamEngagement folder. DefiladeSE
+required. Restore the same folder from 0.1.7 to roll back.
 
-Select a launcher team and hover an eligible vehicle. Shift + right-click
-pins the displayed distance. Repeat over the vehicle or click Cancel Pin.
-The pin does not issue an attack order or cancel a native one. Gold on
-the heading means pinned. A gold line means attack_hull matched the pin.
-It does not confirm missile lock. A pin can still clear on deselection,
-loss of target recognition or moving the target off screen.
+main.gd changes the RPG visual estimate and its diagnostic records.
+mod.json updates version and description. Previous README.txt retained
+as REVISION-017.txt. No native firing or targeting changes. ATGM and
+MANPADS remain in this build with their existing calculations.
 
-Revision from 0.1.4
-main.gd replaces the upper strip with a two-row right-side panel styled
-against PeekReturn 0.6.4. It accounts for visible known panels, reserves
-map and order space and hides if no clear slot fits. Unknown overlays
-can still overlap. The input trace is TeamEngagement-input-015.txt.
-mod.json changes the version and description. Prior instructions are
-in REVISION-014.txt. Weapon ranges and input bindings are unchanged.
+Ground RPG estimates from player testing are 58 m against moving vehicles
+and 90 m against stopped vehicles. RPG minimum lookup unchanged with
+unverified 11 m fallback. Replays 01-14-44 and 01-21-01 show rooftop
+fire at 160.0 and 179.3 m. Roof factor above 1 selects 180 m directly
+for both states pending moving-target evidence. Roof ? means the lookup
+failed and ground estimates are shown. No exact native cutoff established.
 
-Godot 4.8 headless checks passed for the entry script, mock initialisation,
-standby takeover, pin and release, simulated Cancel Pin click, network
-and pause guards, and layout cases listed in HANDOVER.md at bundle root.
-In Sandbox verify the panel with the unit card and TAB toggle visible,
-pin a moving aircraft, check the readout remains legible, then cancel.
-Check ATGM and RPG separately. RPG maximum is an unreliable reference.
-No live game or multiplayer verification for this revision.
+Motion uses horizontal vehicle displacement in world coordinates.
+0.10 m triggers Moving. Below that for 400 ms gives Stopped. A new
+target or a sample gap over 250 ms restarts detection. These are display
+heuristics. Slow movement, jitter, game speed or frame stalls can affect
+classification. The ground line is dashed during initial detection.
+A solid line indicates an estimated distance check with no known empty
+state. It does not guarantee sight, acquisition or a shot.
+
+Stock Godot 4.8 headless script check and mocks passed. Tested lateral
+movement, 57/70 m moving, 70/90.1 m stopped, simulated roof factor 2
+at 179.3/181 m, empty ammo, unknown roof and a mock ATGM reach value.
+Selection, cancellation and helicopter retry regression mocks passed.
+No live Defilade or multiplayer tests performed.
+
+Sandbox checks
+Shift+right-click a ground vehicle with an RPG team selected. Test at
+70 m moving across the team, stopped, then moving again. Expect dashed,
+solid, then dashed. Check near 58 and 90 m. Repeat on a rooftop near
+180 m with moving and stationary vehicles and compare actual launches.
+Save the replay and user://TeamEngagement.txt and TeamEngagement-input-018.txt
+before restarting. Initial ground Checking samples are omitted.

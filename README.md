@@ -10,7 +10,7 @@ Each folder is a separate script mod. Choose the ones appropriate for your game 
 | [VehicleFireControl](mods/VehicleFireControl/README.txt) | 0.3.4 | Range lines and Shift + right-click AA range pin | Client-side overlay. Live PvP unverified |
 | [VehiclePath](mods/VehiclePath/README.txt) | 0.1.2 | Ctrl + left drag routes and optional R reverse to cursor | Solo and eligible AI co-op host |
 | [EnhancedOrders](mods/EnhancedOrders/README.txt) | 0.1.3 | TAB command wheel and fire-mode display for New Orders | Offline Sandbox |
-| [TeamEngagement](mods/TeamEngagement/README.txt) | 0.1.5 | Launcher ranges and visual pin only | Offline Sandbox |
+| [TeamEngagement](mods/TeamEngagement/README.txt) | 0.1.8 | Launcher ranges, RPG estimates and visual pin only | Offline Sandbox |
 | [OrdersCheck](diagnostics/OrdersCheck/README.txt) | 0.3.1 | Optional launcher interface report | Offline Sandbox diagnostics |
 
 ## Installation

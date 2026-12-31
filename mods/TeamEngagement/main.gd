@@ -73,7 +73,7 @@ var first_frame=true
 var last_mode=""
 func trace(msg):
  if trace_count>=400:return
- var f=FileAccess.open("user://TeamEngagement-input-015.txt",FileAccess.READ_WRITE if FileAccess.file_exists("user://TeamEngagement-input-015.txt") else FileAccess.WRITE)
+ var f=FileAccess.open("user://TeamEngagement-input-018.txt",FileAccess.READ_WRITE if FileAccess.file_exists("user://TeamEngagement-input-018.txt") else FileAccess.WRITE)
  if f:
   f.seek_end()
   f.store_line("%d pid=%d instance=%d %s"%[Time.get_ticks_msec(),OS.get_process_id(),get_instance_id(),msg])
@@ -110,7 +110,7 @@ func set_primary(active):
  primary=active
  trace("primary" if active else "duplicate suspended")
  if not active:
-  pinned=null
+  release_pin("controller suspended")
   right_held=false
   target=null
   if is_instance_valid(chip):chip.hide()
@@ -128,11 +128,11 @@ func _exit_tree():
 func _ready():
  add_to_group(GROUP)
  elect()
- trace("0.1.5 ready")
+ trace("0.1.8 ready")
  call_deferred("ensure_hud")
 
 func _mod_init(service):
- trace("0.1.5 init")
+ trace("0.1.8 init")
  api=service
  elect()
  ensure_hud()
@@ -199,14 +199,22 @@ func ensure_hud():
   item.add_theme_font_size_override("font_size",13)
  trace("HUD created")
 
-func clear_pin():
+const RETRY_MS=750
+var retry_start=-1
+
+func release_pin(reason):
+ retry_start=-1
+ if not owner_selection.is_empty():trace("pin cleared: "+reason)
  pinned=null
  owner_selection=[]
+
+func clear_pin():
+ release_pin("button")
  target=null
  delay=0
  chip.hide()
  ink.queue_redraw()
- trace("pin released via button")
+
 
 func game():
  if not is_inside_tree():return gate("outside scene tree")
@@ -279,24 +287,78 @@ func pick(c,pos):
  if not usable(t) or not t.is_visible_in_tree() or t.get("team")==null or t.team<0 or t.team==c.team or not t.has_method("is_tank"):return null
  return t
 
+func pin_failure(c):
+ if not usable(pinned):return "target unavailable"
+ if not pinned.is_visible_in_tree():return "target hidden"
+ if c.selected_men.is_empty():return "selection empty"
+ for m in c.selected_men:
+  if not is_instance_valid(m) or not owner_selection.has(m):return "selection changed"
+ var cam=c.game.view_camera()
+ if not is_instance_valid(cam):return "no camera"
+ if cam.is_position_behind(pinned.global_position):return "behind camera"
+ var pos=cam.unproject_position(pinned.global_position)
+ if not get_viewport().get_visible_rect().has_point(pos):return "off screen"
+ var now=Time.get_ticks_msec()
+ if retry_start>=0 and now-retry_start>=RETRY_MS:return "recheck timeout"
+ var found=pick(c,pos)
+ if found!=pinned:
+  if not is_instance_valid(pinned.get("heli")):return "native target recheck failed"
+  if pinned.get("team")==null or pinned.team<0 or pinned.team==c.team:return "invalid enemy team"
+  if retry_start<0:
+   retry_start=now
+   trace("recheck started: "+("no eligible pick" if found==null else "different vehicle"))
+ elif retry_start>=0:
+  trace("same target recovered after %d ms"%(now-retry_start))
+  retry_start=-1
+ return ""
+
+# Sample horizontal world movement, including vehicles crossing the line of sight.
+# These thresholds filter position noise and do not represent game AI thresholds.
+var motion_id=0
+var motion_origin=Vector2.ZERO
+var motion_start=0
+var motion_seen=0
+var motion_state="Checking"
+
+func vehicle_motion(t,now):
+ var pos=Vector2(t.global_position.x,t.global_position.z)
+ if motion_id!=t.get_instance_id() or now-motion_seen>250:
+  motion_id=t.get_instance_id()
+  motion_origin=pos
+  motion_start=now
+  motion_state="Checking"
+ motion_seen=now
+ if pos.distance_to(motion_origin)>=0.10:
+  motion_state="Moving"
+  motion_origin=pos
+  motion_start=now
+ elif now-motion_start>=400:
+  motion_state="Stopped"
+  motion_origin=pos
+  motion_start=now
+ return motion_state
+
 func inspect_team(c):
  crew=null
  target=null
  kind=""
  var t=null
- if is_instance_valid(pinned) and owner_selection==c.selected_men and usable(pinned) and pinned.is_visible_in_tree():
-  var cam=c.game.view_camera()
-  if is_instance_valid(cam) and not cam.is_position_behind(pinned.global_position):
-   var pos=cam.unproject_position(pinned.global_position)
-   if get_viewport().get_visible_rect().has_point(pos) and pick(c,pos)==pinned:t=pinned
+ if not owner_selection.is_empty():
+  var reason=pin_failure(c)
+  if reason=="":
+   t=pinned
+   if c.selected_men.size()!=owner_selection.size():
+    trace("pin retained: selection %d -> %d"%[owner_selection.size(),c.selected_men.size()])
+    owner_selection=c.selected_men.duplicate()
+  else:release_pin(reason)
  if t==null:
-  if is_instance_valid(pinned):trace("pin lost during selection or target recheck")
-  pinned=null
   var over=get_viewport().gui_get_hovered_control()
   if over==null or over.mouse_filter==Control.MOUSE_FILTER_IGNORE:t=pick(c,get_viewport().get_mouse_position())
  var air=false
  if t!=null and is_instance_valid(t.get("heli")):
-  if not t.heli.has_method("airborne") or not t.heli.airborne():t=null
+  if not t.heli.has_method("airborne") or not t.heli.airborne():
+   release_pin("airborne check failed")
+   t=null
   else:air=true
  var best=INF
  var member=null
@@ -306,7 +368,7 @@ func inspect_team(c):
   var k=profile(b)
   if k=="":continue
   if t!=null and air!=(k=="MANPADS"):continue
-  var d=b.global_position.distance_to(t.global_position) if t!=null else 0.0
+  var d=b.global_position.distance_to(t.global_position) if t!=null and retry_start<0 else 0.0
   var rank=d+(100000 if k in ["LMG","HMG","MG_TEAM","MOUNTED","MORTAR"] else 0)
   if rank>=best:continue
   best=rank
@@ -315,8 +377,13 @@ func inspect_team(c):
   kind=k
   target=t
  if crew==null:
-  pinned=null
+  release_pin("no eligible launcher")
   return ""
+ if retry_start>=0:
+  target=null
+  heading.text="MANPADS"
+  heading.add_theme_color_override("font_color",ACCENT)
+  return "Rechecking target…"
  var factor=roof_factor(member,crew)
  var roof=" · Roof" if factor>1 else (" · Roof ?" if factor==0 else "")
  log_once("%s factor=%.3f fire_reach=%s"%[kind,factor,str(member.get("fire_reach"))])
@@ -330,7 +397,7 @@ func inspect_team(c):
  var high=0.0
  var suffix=""
  var ready=true
- var reference=false
+ var motion=""
  colour=Color("52ddea")
  if kind=="MANPADS":
   high=reach(crew.get("manpads"),target,true)
@@ -363,18 +430,19 @@ func inspect_team(c):
    ready=false
  elif kind=="ROCKET":
   colour=Color("ffa446")
-  reference=true
+  motion=vehicle_motion(target,Time.get_ticks_msec())
   var values=constants(member)
   low=values.get("ROCKET_MIN_RANGE",11.0)
-  high=values.get("ROCKET_MAX_RANGE",420.0)
-  suffix=" ref"
+  # Observed AT team estimates. Roof is an absolute estimate, applied once.
+  high=180.0 if factor>1.0 else (90.0 if motion=="Stopped" else 58.0)
+  suffix=" · "+motion+roof
   if crew.get("rockets")==0:
    suffix+=" · Empty"
    ready=false
- if reference and factor>1.0:high*=factor
- suffix+=roof
+ if kind!="ROCKET":suffix+=roof
  if is_instance_valid(pinned):
-  observe(member,crew,target,best,high,suffix)
+  if kind!="ROCKET" or motion!="Checking" or factor>1.0:
+   observe(member,crew,target,best,high,suffix)
   heading.add_theme_color_override("font_color",PIN_COLOUR)
   name_text+="   ·   PINNED"
  heading.text=name_text+"     %.1f m"%best
@@ -383,6 +451,11 @@ func inspect_team(c):
   return "Range unknown"+roof
  if is_instance_valid(pinned) and matched:colour=Color.GOLD
  solid=ready and best>=low and best<=high
+ if kind=="ROCKET":
+  if motion=="Checking" and factor<=1.0:
+   solid=false
+   return "Checking movement…"+roof+(" · Empty" if not ready else "")
+  return "Est. %.0f–%.0f m"%[low,high]+suffix
  return "Range   %s%.1f m%s"%[("%.0f–"%low if low>0 else "≤ "),high,suffix]
 
 func _input(e):
@@ -418,9 +491,13 @@ func _input(e):
    if b==null:continue
    var k=profile(b)
    if (air and k=="MANPADS") or (not air and k!="" and k!="MANPADS"):
-    pinned=null if pinned==candidate else candidate
-    owner_selection=match_game.command.selected_men.duplicate()
-    trace("pin set" if is_instance_valid(pinned) else "pin released")
+    if pinned==candidate:
+     release_pin("Shift+RMB")
+    else:
+     retry_start=-1
+     pinned=candidate
+     owner_selection=match_game.command.selected_men.duplicate()
+     trace("pin set target=%d selection=%d"%[candidate.get_instance_id(),owner_selection.size()])
     right_held=true
     delay=0
     get_viewport().set_input_as_handled()
@@ -441,7 +518,7 @@ func _process(dt):
  target=null
  if g==null:
   chip.hide()
-  pinned=null
+  release_pin(last_gate)
   return
  var c=g.command
  var txt=inspect_team(c)
@@ -547,6 +624,10 @@ func observe(m,b,t,d,limit,suffix):
  var now=Time.get_ticks_msec()
  var order=m.get("order_kind")
  var info=kind+" hull="+state+" order="+(str(order) if order is int else "?")
+ if kind=="ROCKET":
+  info+=" estimated"+suffix
+  suffix=""
+ if kind=="MANPADS" and b.get("rockets") is int:info+=" body_rockets="+str(b.get("rockets"))
  var weapon=b.get("manpads" if kind=="MANPADS" else "atgm_team") if kind!="ROCKET" else b
  if is_instance_valid(weapon):
   for key in ["rockets","missiles","deployed"]:
@@ -556,7 +637,7 @@ func observe(m,b,t,d,limit,suffix):
   var file=FileAccess.open("user://TeamEngagement.txt",FileAccess.WRITE if samples==0 else FileAccess.READ_WRITE)
   if file:
    file.seek_end()
-   if samples==0:file.store_line("TeamEngagement 0.1.5 | elapsed game process ms")
+   if samples==0:file.store_line("TeamEngagement 0.1.8 | elapsed game process ms")
    if last_pin!=t.get_instance_id() or last_operator!=b.get_instance_id():file.store_line("New target or operator")
    file.store_line("%d %s %.1fm limit=%.1f%s"%[now,info,d,limit,suffix])
    file.close()
