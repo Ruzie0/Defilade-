@@ -1,9 +1,9 @@
 {
   "id": "peek_return",
   "name": "PeekReturn",
-  "version": "0.6.4",
+  "version": "0.6.8",
   "author": "PeekReturn | adapted from Helldiver-Panda",
-  "description": "Standalone English tank and gunship PEEK. Sandbox, solo and official AI co-op. Disable BattlefieldLoot.",
+  "description": "Standalone English tank and gunship PEEK. Local simulation and eligible co-op. Host test. Disable BattlefieldLoot.",
   "priority": 50,
   "depends": [],
   "entry": "main.gd",

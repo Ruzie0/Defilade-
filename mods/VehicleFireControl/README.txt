@@ -1,16 +1,15 @@
-Vehicle Fire Control 0.3.4 • Compact range panel
+Vehicle Fire Control 0.3.5 • Compact range panel
 Close Defilade. Move the previous VehicleFireControl folder outside mods.
-Extract this ZIP into Defilade/mods so mods/VehicleFireControl/main.gd exists.
-Enable Vehicle Fire Control and restart. Keep PeekReturn 0.6.4 installed if used.
+Copy the VehicleFireControl folder into Defilade/mods so mods/VehicleFireControl/main.gd exists.
+Enable Vehicle Fire Control and restart. Leave PeekReturn and VehiclePath unchanged.
 Disable BattlefieldLoot when using PeekReturn. This folder works independently.
 
 Air defence • WikiTactics Skirmish references
 Gepard / Flakpanzer AA guns 9–230 m, cyan. Kub radar missiles 44–260 m, red.
 Select one vehicle to see the reference without an enemy in sight.
-If the game gives no recognised weapon profile, AA reference offers two
-manual choices. Click the matching vehicle. This selection is specific to the
-unit for the current session. Unsupported utility vehicles can also show this
-fallback. Collapse the header to minimise it.
+A generic AA label can open the manual chooser. If no model or generic
+AA label is recognised and there is no weapon range, the panel stays hidden.
+Manual choices apply to one unit for the session.
 Hover an airborne hostile helicopter to compare straight-line 3D distance.
 The game must expose the contact to its hover command. Plane and drone
 identification is experimental. Ground targets are excluded in AA mode.
@@ -38,7 +37,7 @@ key available to the game. Latest result in user://VehicleFireControl.log.
 Tested with Godot 4.8 mock classes. Live Defilade and networking unverified.
 
 0.3.4 | AA range pin
-Select one friendly Gepard or Kub. If identification fails, choose the
+Select one friendly Gepard or Kub. If the chooser appears, select the
 matching manual profile. Auto clears the override. Enable Line ON.
 Shift + right-click a visible enemy aircraft to pin its distance. Move the
 mouse away. Repeat on the same contact or press Unlock to clear it.
@@ -63,3 +62,21 @@ Check as host and guest against an unmodded peer. Verify that pinning
 does not issue a queued order, that loss of visibility clears the pin
 and that ordinary right-click still works. Check event rules before use.
 Live multiplayer compatibility and tournament approval are unverified.
+
+0.3.5 | Selection filter
+Source 0.3.4 from Defilade-Mods-R2. main.gd matched GitHub at review.
+Changed main.gd, mod.json and README.txt. mod.cfg unchanged.
+The old chooser opened on every empty range list. It now requires a
+recognised generic AA name, kind or label. Excavators, trucks, ammo and
+bridge vehicles skip HUD-based AA identification to avoid stale card text.
+Direct model matches and weapon range calculations remain available.
+An unrecognised AA variant with no generic AA label may stay hidden.
+
+Godot 4.8 headless mock tests reproduced the old digger chooser and checked
+0.3.5 selection changes, stale Kub text on a digger, unidentified vehicles,
+truck, T-90, Hind, Gepard, Kub, generic AA manual Kub selection and deselection.
+No live game or multiplayer test of 0.3.5. In game switch Gepard to digger
+to Kub. Check the chooser stays off the digger, Reverse to Cursor remains,
+AA pins clear on selection change and both AA ranges still appear. Confirm
+tank and Hind ranges. Repeat as host and joining player.
+Rollback by closing Defilade and replacing this folder with the 0.3.4 copy.

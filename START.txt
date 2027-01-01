@@ -1,0 +1,12 @@
+Defilade vehicle modules | 1 January 2027 | Host test and joining-client diagnostic
+
+Close Defilade and the manager. Back up PeekReturn, VehiclePath and VehicleFireControl outside mods. Copy the three folders from mods into Defilade/mods. Keep the loader. Disable BattlefieldLoot and competing reverse controls. Leave other modules alone. To roll back, remove the three replacements and restore the saved folders. The optional host setting is off by default.
+
+Solo or actual simulation host
+Select one T-90 in tactical view, outside build mode. Press Alt+I. Check the original armour panel, priority, Hull and Cancel Aim. Toggle Smart Peek, then right-click about 10 m ahead on clear ground. Check the shot, return, reload and second advance. Disable Smart Peek before testing Reverse to Cursor. Switch it on and tap R over clear ground 10–20 m behind the hull. Check the hull orientation and destination. Verify a gunship separately. Check the minimap, build panel and range overlay at your usual resolution.
+
+Optional private lobby host test
+The game can separate the battle simulation from the local UI. If you own and host the lobby, copy LocalHost.enable from Optional into PeekReturn before launch. This extends the original co-op single-process setting to other named lobby modes excluding Sandbox, Royale and Hunt. It may increase CPU load. It cannot change who hosts. The setting is off by default. Remove that file and restart to undo it. Check both players see the same movement and shots. Stop if they diverge.
+
+Joining a Versus match
+A client replica has Ctrl-drag routes. Full Peek and forced gear remain unavailable there. R stays with the game. Select one T-90, press Alt+I, tap R once behind the hull and keep the tank selected through a main-gun shot and reload. Save VehiclePath-016.txt before restarting. Search %APPDATA% for the filename. It records local method names, parameter names and types, optional argument counts, selected vehicle and ammunition fields and signed travel. Negative forward_m suggests movement backwards relative to the hull. The log is capped at 1,200 lines. It does not contain other players' unit data.

@@ -240,7 +240,7 @@ func _ready():
  conflict.hide()
  status=label(Color("cfc7b5"))
  status.hide()
- print("[VFC] 0.3.4 ready")
+ print("[VFC] 0.3.5 ready")
 
 
 func _frame(p):
@@ -321,6 +321,18 @@ func _pick_aa(model):
   manual_aa[unit.get_instance_id()]=model
   timer=0
 
+func _utility(d):
+ return d.kind in [Vehicle.Kind.AMMO,Vehicle.Kind.TRUCK,Vehicle.Kind.BRIDGE,Vehicle.Kind.EXCAVATOR]
+
+func _generic_aa(d,title):
+ if _utility(d):return false
+ var names=[title,str(Vehicle.Kind.find_key(d.kind))]
+ if d.has_method("label"):names.append(str(d.call("label")))
+ for value in names:
+  var key=value.to_upper().replace(" ","").replace("-","").replace("_","")
+  if key in ["AA","AAA","AAGUN","AAMISSILE","AIRDEFENCE","AIRDEFENSE","ANTIAIR","ANTIAIRCRAFT","SAM","SPAA","SPAAG"]:return true
+ return false
+
 func _identify(d,title,c):
  var label_text=str(d.call("label")) if d.has_method("label") else ""
  var kind_key=str(Vehicle.Kind.find_key(d.kind))
@@ -328,6 +340,7 @@ func _identify(d,title,c):
  for candidate in names:
   var match_name=air_defence(candidate)
   if match_name!="":return match_name
+ if _utility(d):return ""
  # Generic AA names sometimes share one kind. Read only the selected card.
  if not is_instance_valid(d.get("heli")) and not d.is_ifv() and not d.is_tank():
   var card=c.get("_dossier")
@@ -425,7 +438,7 @@ func _process(dt):
  if names is Dictionary:title=str(names.get(unit.kind,"VEHICLE")).to_upper()
  elif unit.kind>=0 and unit.kind<names.size():title=str(names[unit.kind]).to_upper()
  var now_ms=Time.get_ticks_msec()
- if not is_instance_valid(unit.get("heli")) and not unit.is_ifv() and not unit.is_tank():
+ if not _utility(unit) and not is_instance_valid(unit.get("heli")) and not unit.is_ifv() and not unit.is_tank():
   scan_hud(g.command,now_ms)
  else:
   card_model=""
@@ -445,6 +458,13 @@ func _process(dt):
  clear_button.visible=is_instance_valid(pinned)
  describe(unit,title)
  var unknown=bands.is_empty()
+ if unknown and not _generic_aa(unit,title):
+  panel.hide()
+  fallback.hide()
+  active=-1
+  contact=null
+  point=Vector3.INF
+  return
  var manual=manual_aa.has(id)
  fallback.visible=header.button_pressed and (unknown or manual)
  switch_line.visible=not unknown

@@ -1,9 +1,29 @@
-# PeekReturn 0.6.4 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
+# PeekReturn 0.6.8 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
 extends RefCounted
 func host_scope(g):
  if Net.role==Net.Role.OFF:return 1
  if Net.role!=Net.Role.HOST:return 0
- return _coop_room(g,false)
+ var coop=_coop_room(g,false)
+ if coop!=0:return coop
+ return 4 if local_seat(g) else 0
+
+# Scope 4 is local host control only. Never register the cooperative channel here.
+func local_seat(g):
+ if Net.role not in [Net.Role.HOST,Net.Role.CLIENT]:return false
+ if not is_instance_valid(g) or not g is Game or g.cfg==null or not is_instance_valid(g.arena) or not is_instance_valid(g.net_game):return false
+ var s=Net.session
+ if not is_instance_valid(s) or s.stage!=Net.Stage.LIVE or s.watching:return false
+ if g.cfg.spectator or g.cfg.backdrop or g.cfg.tutorial or g.match_over:return false
+ if g.sandbox!=null and not g.sandbox.fighting():return false
+ if g.cfg.mode==MatchConfig.Mode.CAMPAIGN and (not is_instance_valid(g.campaign) or g.campaign.live<0 or g.campaign.deploying or g.campaign._folding):return false
+ var c=g.command
+ if not is_instance_valid(c) or c.spectating or c.team<0 or c.team>=g.cfg.teams or c.force<0:return false
+ if c.team!=g.player_team or c.force!=g.player_force:return false
+ if s.my_team>=0 and (s.my_team!=c.team or s.my_force!=c.force):return false
+ return true
+
+func native_client(g):
+ return Net.role==Net.Role.CLIENT and Net.puppet() and local_seat(g)
 
 func guest_seat(g):
  return Net.role==Net.Role.CLIENT and Net.puppet() and _coop_room(g,true)==3

@@ -1,6 +1,6 @@
-VEHICLE PATH 0.1.2   /   Standalone test build
+VEHICLE PATH 0.1.6   /   Standalone test build
 For Defilade with a working script mod loader. Based on the 0.1.283 interfaces.
-Close the game. Extract into Defilade/mods, giving mods/VehiclePath/main.gd.
+Close the game. Copy the VehiclePath folder into Defilade/mods, giving mods/VehiclePath/main.gd.
 Enable Vehicle Path in the manager. Disable BattlefieldLoot and other R-key
 reverse mods, then restart. This folder contains no DLL, loader or PCK.
 Remove the VehiclePath folder with the game closed to uninstall.
@@ -23,11 +23,11 @@ Native stopping tolerance, terrain, tracks, cover and path rejection apply.
 If you see the original reverse action too, switch OFF and check for duplicate
 R bindings. Native keyboard polling and physical movement need live testing.
 
-Optional PeekReturn 0.6.4 handles Ctrl-drag for its supported vehicles when
+Optional PeekReturn 0.6.8 handles Ctrl-drag for its supported vehicles when
 active, preserving Smart Peek. R to cursor replaces its active movement and
 turns off Smart Peek and Wait Until Clear for that vehicle. Re-enable as needed.
 Vehicle Fire Control 0.3.4 is optional. The strip sits above its panel.
-Designed for solo and eligible AI co-op host play. No guest order relay or PvP.
+Full reverse requires a locally simulated vehicle. Network replicas get route input and diagnostics.
 Tested with simulated Godot 4.8 vehicle and session objects only.
 
 Unofficial, free non-commercial modification of Tactical Takeover 1.1.1 by

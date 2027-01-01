@@ -1,4 +1,4 @@
-# PeekReturn 0.6.4 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
+# PeekReturn 0.6.8 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
 extends CanvasLayer
 # Orders are submitted on the main thread. The optional elite controller owns its weapon separately.
 const CYAN=Color("5de1d6")
@@ -115,7 +115,7 @@ func _command():
   if not g.sandbox.fighting():return null
  elif g.cfg.mode==MatchConfig.Mode.CAMPAIGN:
   if not front.live(g):return null
- elif g.cfg.mode!=MatchConfig.Mode.RTS and defence_seat(g)==null:return null
+ elif g.cfg.mode!=MatchConfig.Mode.RTS and defence_seat(g)==null and scope()!=4:return null
  return g.command
 
 func owns(b):
@@ -229,6 +229,7 @@ func _rig_paint(cam,d):
 
 var ea
 var split_was_on=false
+var local_host_opt_in=false
 func enabled(k):
  return k in ["peek","armour","air"]
 
@@ -236,10 +237,12 @@ func _ready():
  if SoloSplit.is_child:
   queue_free()
   return
+ local_host_opt_in=FileAccess.file_exists(get_script().resource_path.get_base_dir().path_join("LocalHost.enable"))
  split_was_on=SoloSplit.on and Net.role==Net.Role.OFF
  if split_was_on:SoloSplit.on=false
  layer=88
  process_mode=Node.PROCESS_MODE_ALWAYS
+ process_priority=15
  process_physics_priority=150
  font=ThemeDB.fallback_font
  screen=Control.new()
@@ -323,12 +326,12 @@ func _dock_obstacle(rects,widget):
   var r=widget.get_global_rect()
   if r.has_area():rects.append(r.grow(7.0))
 
-func _dock_rects(c,size):
+func _dock_rects(c,size,skip=null):
  var rects=[]
  for pair in [["vfc020","panel"],["vehicle_path_driver","box"]]:
   if Engine.has_meta(pair[0]):
    var other=Engine.get_meta(pair[0])
-   if is_instance_valid(other):_dock_obstacle(rects,other.get(pair[1]))
+   if is_instance_valid(other) and other.get(pair[1])!=skip:_dock_obstacle(rects,other.get(pair[1]))
  # Keep the upper-right map clear even when the HUD draws it directly.
  rects.append(Rect2(maxf(0.,size.x-430.),0.,430.,minf(320.,maxf(230.,size.y*.26))))
  for prop in ["_minimap","_mini_map","_build_panel","_build_menu","_unit_panel","_structure_panel","_base_panel","_dossier","_unit_roster","_squad_bar"]:
@@ -346,12 +349,15 @@ func _dock_slot(right,bottom,dimensions,rects):
   if previous==slot.position.y:return slot.position
  return Vector2.INF
 
+func dock_vehicle_path(widget,c):
+ arrange(widget,c)
+
 func arrange(p,c):
  var size=get_viewport().get_visible_rect().size
  p.reset_size()
  var right=size.x-16.
  var bottom=size.y-76.
- var rects=_dock_rects(c,size)
+ var rects=_dock_rects(c,size,p)
  var pos=_dock_slot(right,bottom,p.size,rects)
  # For short windows try beside the right-hand stack before hiding.
  if not pos.is_finite():
@@ -411,11 +417,15 @@ func _input(e):
  if e is InputEventKey and e.pressed and not e.echo and e.alt_pressed and e.keycode==KEY_I:
   var c=cmd if is_instance_valid(cmd) else guest.command()
   var msg="No eligible battle"
+  var current=get_tree().current_scene
+  if not is_instance_valid(c) and ea.native_client(current):
+   msg="Client replica | local vehicle simulation unavailable"
+   current.command._note_now("PeekReturn 0.6.8 | "+msg)
   if is_instance_valid(c):
    msg="Client linked" if guest.connected else ("Client waiting for host" if Net.role==Net.Role.CLIENT else "Ready | select one tank or gunship")
-   c._note_now("PeekReturn 0.6.4 | "+msg)
+   c._note_now("PeekReturn 0.6.8 | "+msg)
   var file=FileAccess.open("user://PeekReturn.log",FileAccess.WRITE)
-  if file:file.store_line("0.6.4 | "+msg)
+  if file:file.store_line("0.6.8 | "+msg)
   return
  if not is_instance_valid(cmd) or _command()!=cmd or _menu():return
  if e is InputEventMouseButton and not e.pressed and suppressed_button==e.button_index:
@@ -494,6 +504,7 @@ class CoopGuest:
  var crew_id=0
  func bind(h):
   host=h
+  process_priority=16
   h.screen.draw.connect(_paint)
   process_mode=Node.PROCESS_MODE_ALWAYS
 
@@ -682,7 +693,9 @@ class CoopGuest:
  # The dedicated battle process has no local mod UI. Keep the host authoritative
  # in the original process for a Steam lobby whose seats currently say CO-OP.
  func _lobby_changed():
-  var use=is_instance_valid(lobby) and lobby.in_lobby() and lobby.i_am_host() and lobby.i_am_owner() and lobby.mode()=="CO-OP" and not lobby.sandbox() and not lobby.royale() and not lobby.hunt()
+  var use=is_instance_valid(lobby) and lobby.in_lobby() and lobby.i_am_host() and lobby.i_am_owner() and not lobby.sandbox() and not lobby.royale() and not lobby.hunt()
+  # Original single-process host path. Other lobby types need explicit opt-in.
+  if use:use=lobby.mode()=="CO-OP" or (str(lobby.mode())!="" and host.local_host_opt_in)
   if use:
    if MpSplit.on:
     MpSplit.on=false

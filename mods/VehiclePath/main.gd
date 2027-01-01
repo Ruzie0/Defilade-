@@ -1,4 +1,4 @@
-# Vehicle Path 0.1.2. Modified from Helldiver-Panda's Tactical Takeover via PeekReturn.
+# Vehicle Path 0.1.6. Modified from Helldiver-Panda's Tactical Takeover via PeekReturn.
 extends Node
 var seat
 var layer
@@ -20,6 +20,7 @@ const CYAN=Color("59e6e1")
 const GOLD=Color("ffbd63")
 
 func _ready():
+ process_priority=10
  set_process(false)
  set_process_input(false)
  call_deferred("_install")
@@ -47,7 +48,7 @@ func _install():
  box.add_child(row)
  hint=Label.new()
  hint.custom_minimum_size.x=136
- hint.clip_text=true
+ hint.clip_text=false
  hint.modulate=Color("e0dacb")
  hint.add_theme_font_size_override("font_size",13)
  row.add_child(hint)
@@ -70,7 +71,7 @@ func _install():
  _switch(false)
  set_process(true)
  set_process_input(true)
- print("[Vehicle Path] 0.1.2 ready")
+ print("[Vehicle Path] 0.1.6 ready")
 
 func _exit_tree():
  if Engine.get_meta("vehicle_path_driver",false)==self:Engine.remove_meta("vehicle_path_driver")
@@ -87,7 +88,7 @@ func _peek():
 func _selected():
  var g=get_tree().current_scene
  if not (g is Game) or g.match_over or get_tree().paused or ReplayPlay.active or ReplayPlay.running or SoloSplit.is_child:return null
- if g.cfg.spectator or g.cfg.backdrop or seat.host_scope(g)==0:return null
+ if g.cfg.spectator or g.cfg.backdrop or (seat.host_scope(g)==0 and not seat.native_client(g)):return null
  if g.sandbox!=null and not g.sandbox.fighting():return null
  var pause=TacticalPause.i
  if is_instance_valid(pause) and (pause._menu_up() or pause._note_up() or pause._help_up()):return null
@@ -97,8 +98,9 @@ func _selected():
  if is_instance_valid(g._unit_cam) and g._unit_cam.active():return null
  if c.selected_vehicles.size()!=1 or not c.selected_men.is_empty():return null
  var d=c.selected_vehicles[0]
- if not is_instance_valid(d) or d.dead or d.net_puppet or d.team!=c.team or not c._mine(d) or is_instance_valid(d.heli) or seat.driving(d):return null
+ if not is_instance_valid(d) or d.dead or d.net_puppet!=seat.native_client(g) or d.team!=c.team or not c._mine(d) or is_instance_valid(d.heli) or seat.driving(d):return null
  if Net.role!=Net.Role.OFF and d.force!=c.force:return null
+ if d.net_puppet:return d
  if not d.has_method("order_along"):return null
  return d
 
@@ -125,7 +127,7 @@ func maintain():
  for id in backing.keys():
   var job=backing[id]
   var d=job.vehicle
-  if not is_instance_valid(d) or d.game!=g or d.dead or d.net_puppet or not is_instance_valid(g.command) or not g.command._mine(d) or seat.driving(d) or d.tracks_dead or d.get_meta(&"his_alone_ms",-1)!=job.stamp or not d.has_orders() or not d.on_road_run() or not d.dest.is_equal_approx(job.goal):
+  if not is_instance_valid(d) or d.game!=g or d.dead or d.net_puppet or not is_instance_valid(g.command) or not g.command._mine(d) or (Net.role!=Net.Role.OFF and (d.team!=g.command.team or d.force!=g.command.force)) or seat.driving(d) or d.tracks_dead or d.get_meta(&"his_alone_ms",-1)!=job.stamp or not d.has_orders() or not d.on_road_run() or not d.dest.is_equal_approx(job.goal):
    backing.erase(id)
    continue
   d._reversing=true
@@ -140,11 +142,15 @@ func _process(_dt):
  box.visible=is_instance_valid(d)
  screen.queue_redraw()
  if not box.visible:return
- toggle.disabled=conflict
+ toggle.visible=not d.net_puppet
+ indicator.visible=not d.net_puppet
+ toggle.disabled=conflict or d.net_puppet
+ if d.net_puppet:sample_client(d)
  if conflict:hint.text="BattlefieldLoot on"
   
  elif is_instance_valid(drag_unit):hint.text="Esc cancels"
  elif Time.get_ticks_msec()<until:hint.text=feedback
+ elif d.net_puppet:hint.text="Client • Ctrl + drag route"
  elif enabled:hint.text="R  •  Reverse here"
  else:hint.text="Ctrl + drag  •  Path"
  box.reset_size()
@@ -154,6 +160,9 @@ func _process(_dt):
   var vfc=Engine.get_meta("vfc020")
   if is_instance_valid(vfc) and is_instance_valid(vfc.get("panel")) and vfc.panel.visible:bottom=minf(bottom,vfc.panel.position.y-5)
  box.position=Vector2(maxf(4,size.x-box.size.x-16),maxf(4,bottom-box.size.y))
+ var dock=_peek()
+ if is_instance_valid(dock) and dock.has_method("arrange") and dock.has_method("dock_vehicle_path"):
+  dock.dock_vehicle_path(box,d.game.command)
 
 func _over_ui():
  var view=get_viewport()
@@ -187,6 +196,10 @@ func _input(e):
  var focus=get_viewport().gui_get_focus_owner()
  if focus is LineEdit or focus is TextEdit:return
  var d=_selected()
+ if is_instance_valid(d) and d.net_puppet and e is InputEventKey and e.keycode==KEY_R:
+  if e.pressed and not e.echo:sample_client(d,true)
+  _cancel()
+  return
  if not is_instance_valid(d):
   _cancel()
   return
@@ -223,12 +236,53 @@ func _input(e):
  if _over_ui():return
  var h=_peek()
  if is_instance_valid(h) and h.initialized and h.cmd==c and h.armour.selected()==d:return
+ if d.net_puppet and is_instance_valid(h) and h.initialized and is_instance_valid(h.guest) and h.guest.command()==c and h.guest.chosen(c)==d:return
  drag_unit=d
  points.clear()
  _sample(c,e.position)
  view.set_input_as_handled()
 
+# Native client path from PeekReturn 0.6.4 CoopGuest.send.
+func client_route(d,goal):
+ if _selected()!=d or not goal.is_finite() or not d.game.map.covers(goal):return false
+ var c=d.game.command
+ var ng=d.game.net_game.command
+ if not is_instance_valid(ng) or not c.has_method("_order_vehicles_to") or not c.has_method("_net_send"):
+  _notice("Native route unavailable")
+  return false
+ var out=[]
+ var last=flat(d.global_position)
+ for point in points:
+  if not point.is_finite() or not d.game.map.covers(point):return false
+  if point.distance_to(last)>=1.35:
+   out.append(point)
+   last=point
+ if out.is_empty() and last.distance_to(goal)<0.7:return false
+ if not out.is_empty() and last.distance_to(goal)<1.35:out.pop_back()
+ out.append(goal)
+ while out.size()>mini(SoldierBrain.WAYPOINTS_MAX+1,10):
+  var loss=INF
+  var idx=0
+  for i in range(out.size()-1):
+   var prev=out[i-1] if i>0 else flat(d.global_position)
+   var cost=prev.distance_to(out[i])+out[i].distance_to(out[i+1])-prev.distance_to(out[i+1])
+   if cost<loss:
+    idx=i
+    loss=cost
+  out.remove_at(idx)
+ var before=ng.orders_sent
+ c._order_vehicles_to(out[0])
+ if ng.orders_sent==before:
+  _notice("No move sent")
+  return false
+ for i in range(1,out.size()):
+  if not c._net_send("_queue_move",[out[i]]):break
+ _notice("Sent %d/%d waypoints"%[ng.orders_sent-before,out.size()])
+ return true
+
 func issue(d,goal,back):
+ if d.net_puppet:return not back and client_route(d,goal)
+ if _selected()!=d:return false
  var g=d.game
  var road=g.map
  var start=flat(d.global_position)
@@ -338,3 +392,69 @@ func _skin(b):
   style.content_margin_left=5
   style.content_margin_right=5
   b.add_theme_stylebox_override(state,style)
+
+# Report signatures, never invoke candidate methods. Inspect only selected vehicle state.
+const REPORT="user://VehiclePath-016.txt"
+var sample_id=0
+var report_lines=0
+var next_read=0
+var observed_fields=[]
+var previous_state=""
+var last_position=Vector3.INF
+
+func report(line):
+ if report_lines>=1200:return
+ var file=FileAccess.open(REPORT,FileAccess.WRITE if report_lines==0 else FileAccess.READ_WRITE)
+ if file==null:return
+ if report_lines==0:print("[VehiclePath] ",file.get_path_absolute())
+ file.seek_end()
+ file.store_line(str(Time.get_ticks_msec())+" "+line)
+ file.close()
+ report_lines+=1
+
+func matches_name(key,terms):
+ for term in terms:
+  if term in key:return true
+ return false
+
+func inspect_object(label,obj,watch_values):
+ if not (obj is Object) or not is_instance_valid(obj):return
+ var terms=["reverse","back","gear","face","heading","queue_move","order_vehicle","reload","main_gun","cooldown","hull_order","turn_hull","priorit","aim_hull","lay_gun","vehicle_move","waypoint"]
+ for method in obj.get_method_list():
+  if "process_priority" in String(method.name):continue
+  if not matches_name(String(method.name).to_lower(),terms):continue
+  var args=[]
+  for param in method.args:args.append(str(param.name)+"/"+type_string(param.type))
+  report(label+" "+str(method.name)+"("+", ".join(args)+") optional="+str(method.default_args.size()))
+ if not watch_values:return
+ for prop in obj.get_property_list():
+  if not matches_name(String(prop.name).to_lower(),["reload","shells","cooldown","reverse","reversing","lane_back","gear","main_cd","gun_cd","gun_ready","fire_time","fire_cd"]):continue
+  if prop.type not in [TYPE_INT,TYPE_FLOAT,TYPE_BOOL,TYPE_NIL]:continue
+  observed_fields.append([label,obj,prop.name])
+
+func sample_client(d,key=false):
+ var now=Time.get_ticks_msec()
+ if report_lines>=1200 or (not key and now<next_read and sample_id==d.get_instance_id()):return
+ next_read=now+200
+ if sample_id!=d.get_instance_id():
+  sample_id=d.get_instance_id()
+  previous_state=""
+  last_position=Vector3.INF
+  observed_fields.clear()
+  report("VehiclePath 0.1.6 client replica "+str(sample_id))
+  inspect_object("command",d.game.command,false)
+  inspect_object("network",d.game.net_game.command,false)
+  inspect_object("vehicle",d,true)
+  inspect_object("ammo",d.get("hull_ammo"),true)
+ var values=[]
+ for field in observed_fields:
+  if not is_instance_valid(field[1]):continue
+  var value=field[1].get(field[2])
+  if typeof(value) in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT]:values.append(field[0]+"."+str(field[2])+"="+str(value))
+ var state=" ".join(values)
+ if last_position.is_finite():
+  var forward=flat(-d.global_transform.basis.z).normalized()
+  state+=" forward_m=%.3f"%flat(d.global_position-last_position).dot(forward)
+ last_position=d.global_position
+ if key or state!=previous_state:report(("R pressed " if key else "")+state)
+ previous_state=state

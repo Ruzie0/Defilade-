@@ -1,0 +1,5 @@
+PeekReturn 0.6.4 to 0.6.8
+Source Ruzie0/Defilade- 420fff3371dc. Original R2 notices retained.
+Files changed — README.txt, REVISION.txt, armour.gd, controller.gd, flight.gd, front.gd, main.gd, mod.json, session.gd
+Original armour and flight controller logic unchanged. Host session checks now admit the local player in live Versus without opening the co-op relay to opponents. Original co-op support retained. Shared panel placement and Alt+I client status. Optional LocalHost.enable for lobby owners. Full Smart Peek requires local simulation or the existing supported co-op link.
+Godot 4.8 headless with simulated game classes. Checks covered loading, host and client seat eligibility, force mismatch, host option restoration, route limits, Smart Peek toggle, priority and hull settings, reverse flags and destination, client log output, and panel rectangles at 1280×720, 1920×1080 and 2048×1152 using the original armour panel and stand-ins for the other two panels. No in-game, full firing cycle, mod manager or multiplayer verification. See START.txt for required live checks and rollback.

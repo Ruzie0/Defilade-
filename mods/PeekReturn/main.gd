@@ -1,14 +1,14 @@
 extends Node
-# Standalone PeekReturn 0.6.4, for Steam 0.1.283
+# Standalone PeekReturn 0.6.8, for Steam 0.1.283
 var driver
 
 func _ready():
  call_deferred("_boot")
 
 func note(msg):
- print("[PeekReturn 0.6.4] ",msg)
+ print("[PeekReturn 0.6.8] ",msg)
  var f=FileAccess.open("user://PeekReturn.log",FileAccess.WRITE)
- if f:f.store_line("0.6.4 | "+msg)
+ if f:f.store_line("0.6.8 | "+msg)
 
 func _boot():
  var root=get_tree().root

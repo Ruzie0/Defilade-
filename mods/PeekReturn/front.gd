@@ -1,9 +1,9 @@
-# PeekReturn 0.6.4 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
+# PeekReturn 0.6.8 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
 extends RefCounted
 # All modes that share Campaign pass through here. Never attach to missions,
 # an opening deployment, an abstract sector, or a world being restored.
 func live(g):
- if g.cfg.mode!=MatchConfig.Mode.CAMPAIGN or g.cfg.teams!=2 or g.cfg.versus or g.cfg.mission!="":return false
+ if g.cfg.mode!=MatchConfig.Mode.CAMPAIGN or g.cfg.teams!=2 or g.cfg.mission!="":return false
  if g.cfg.front_defend and not FrontDefend.on:return false
  var c=g.campaign
  if not is_instance_valid(c) or c.game!=g or c.is_queued_for_deletion() or not is_instance_valid(g.arena) or not is_instance_valid(g.supply):return false

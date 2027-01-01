@@ -1,4 +1,4 @@
-PEEKRETURN 0.6.4    |    ENGLISH STANDALONE TEST BUILD
+PEEKRETURN 0.6.8    |    ENGLISH STANDALONE TEST BUILD
 Target: Defilade Steam v0.1.283 on Windows with a working script mod loader.
 Separate VFC handles the range line. It includes vehicle logic
 adapted from the provided Tactical Takeover 1.1.1 scripts. No BattlefieldLoot
@@ -8,7 +8,7 @@ Install
 1. Exit the game and manager. Move any older PeekReturn folder outside mods.
 2. Disable BattlefieldLoot in the manager. Keep the underlying mod loader
    enabled. Do not delete backups, shared loaders or original game files.
-3. Extract the ZIP into your Defilade/mods folder. Verify these paths
+3. Copy the PeekReturn folder into Defilade/mods. Verify these paths
    mods/PeekReturn/main.gd and mods/PeekReturn/mod.json
 4. Enable PeekReturn in the manager and launch. Use only one vehicle controller.
    To roll back, close the game, move PeekReturn outside mods and restore
@@ -57,7 +57,7 @@ Return Now cancels remaining targets and orders withdrawal.
 Multiplayer
 For official two-team co-op, place all humans on one team against AI.
 Use this build on the actual host and each client wanting the panel.
-An unmodded host cannot provide remote Peek. No competitive PvP support.
+Remote Peek requires the cooperative host link. For Versus see REVISION.txt.
 Solo and supported co-op hosting may use the game's single-process mode.
 Large battles can increase CPU load.
 
@@ -67,17 +67,13 @@ after launch. If absent, check the manager, loader and folder nesting.
 If no panel appears, check the match has started, only one unit is selected,
 and no menu or manual aim mode is open. Restart after changing mods.
 
-Verification
-Six scripts loaded under Godot 4.8 with simulated Defilade classes. Mock checks
-cover panel visibility, priorities, tank route and return logic, 
-gunship controls and session filters. The actual game, live networking and
-manager integration have not been tested here.
+Verification details are in REVISION.txt.
 
 Credits
 Unofficial modified edition for free non-commercial use. Adapted from
 Tactical Takeover V1.1.1 by Helldiver-Panda (Bilibili).
 Original community tools by VannilaCat. See credits for supplied notices.
-Changes include optional hull facing and a compact warm HUD in 0.6.4, English controls,
+Changes include optional hull facing and a compact warm HUD in 0.6.8, English controls,
 vehicle-only command handling and mouse shortcuts. The wider mod's inventory,
 elite, infantry, local battle and construction systems are omitted.
 No endorsement by the original creators or game developer is implied.

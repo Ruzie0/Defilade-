@@ -1,4 +1,4 @@
-# PeekReturn 0.6.4 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
+# PeekReturn 0.6.8 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
 extends Node
 # A local command source. Flight integration, evasion, guidance, weapon release
 # and all stores still belong to the stock helicopter.

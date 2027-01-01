@@ -1,4 +1,4 @@
-# PeekReturn 0.6.4 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
+# PeekReturn 0.6.8 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
 extends Node
 # Opt-in, per vehicle. Native movement, fire, damage, guidance and ammunition stay in charge.
 const LOW_SPEED=1.5

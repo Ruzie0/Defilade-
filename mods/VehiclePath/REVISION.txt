@@ -1,0 +1,5 @@
+VehiclePath 0.1.2 to 0.1.6
+Source Ruzie0/Defilade- 420fff3371dc. Original R2 notices retained.
+Files changed — README.txt, REVISION.txt, main.gd, mod.json, session.gd
+Original forced reverse and route controller retained for local simulation. Added live host seat checks, the R3 client waypoint path, shared panel docking and VehiclePath-016.txt diagnostic. The earlier 014 log showed shell changes but no reload or reverse flag transitions. R on replicas remains native. The second parameter of _order_vehicles_to is unverified.
+Godot 4.8 headless with simulated game classes. Checks covered loading, host and client seat eligibility, force mismatch, host option restoration, route limits, Smart Peek toggle, priority and hull settings, reverse flags and destination, client log output, and panel rectangles at 1280×720, 1920×1080 and 2048×1152 using the original armour panel and stand-ins for the other two panels. No in-game, full firing cycle, mod manager or multiplayer verification. See START.txt for required live checks and rollback.

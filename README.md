@@ -1,14 +1,14 @@
-# Defilade mods — R2
+# Defilade mods
 
-Read [HANDOVER.md](HANDOVER.md) for the source audit, known limitations and next verification steps.
+See [START.txt](START.txt) for the three updated vehicle mods and optional host test. [HANDOVER.md](HANDOVER.md) covers the earlier R2 baseline.
 
 Each folder is a separate script mod. Choose the ones appropriate for your game mode. The original release files and notices are preserved.
 
 | Folder | Version | Purpose | Test scope |
 |---|---|---|---|
-| [PeekReturn](mods/PeekReturn/README.txt) | 0.6.4 | Tank and helicopter Smart Peek | Sandbox, solo and eligible AI co-op |
-| [VehicleFireControl](mods/VehicleFireControl/README.txt) | 0.3.4 | Range lines and Shift + right-click AA range pin | Client-side overlay. Live PvP unverified |
-| [VehiclePath](mods/VehiclePath/README.txt) | 0.1.2 | Ctrl + left drag routes and optional R reverse to cursor | Solo and eligible AI co-op host |
+| [PeekReturn](mods/PeekReturn/README.txt) | 0.6.8 | Tank and helicopter Smart Peek | Local simulation and eligible co-op. Full Peek unavailable on Versus replicas |
+| [VehicleFireControl](mods/VehicleFireControl/README.txt) | 0.3.5 | Range lines, filtered AA chooser and Shift + right-click AA range pin | Client-side overlay. Live PvP unverified |
+| [VehiclePath](mods/VehiclePath/README.txt) | 0.1.6 | Ctrl + left drag routes and optional R reverse to cursor | Reverse on locally simulated vehicles. Versus replicas use native routes and diagnostics |
 | [EnhancedOrders](mods/EnhancedOrders/README.txt) | 0.1.3 | TAB command wheel and fire-mode display for New Orders | Offline Sandbox |
 | [TeamEngagement](mods/TeamEngagement/README.txt) | 0.1.8 | Launcher ranges, RPG estimates and visual pin only | Offline Sandbox |
 | [OrdersCheck](diagnostics/OrdersCheck/README.txt) | 0.3.1 | Optional launcher interface report | Offline Sandbox diagnostics |
