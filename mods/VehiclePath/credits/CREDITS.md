@@ -1,3 +1,44 @@
+# Author and third-party credits
+
+This module is an unofficial modification of **Tactical Takeover** by [Helldiver-Panda](https://space.bilibili.com/3546787010841360). VannilaCat created the original Defilade community pack and loader. See the module README for changes in this distribution.
+
+The original [community licence](LICENSE.txt) accompanies this module. Keep the licence, copyright notice and existing author credits with copies. Identify modified versions and describe major changes. The upstream terms cover free non-commercial distribution. Consult section 4 before commercial use.
+
+SWATTom contributed first-person vehicle improvements. The records below include the wider pack’s model authors, platform IDs, font credits and individual terms. Some of these materials are absent from this module. See [CC BY 4.0](CC-BY-4.0.txt) and [third-party notices](ThirdPartyNotices.txt) for the accompanying texts.
+
+## Original attribution records
+
+The following two records are preserved together so that credits travel with each standalone module. The original filenames identify the corresponding sections below.
+
+### Tactical Takeover author and permissions
+
+Former file `火线接管作者与许可说明.txt`
+
+```text
+《火线接管》　Defilade 模组 · Steam 原版适配
+模组作者　Helldiver-Panda（B站同名）
+B站主页　https://space.bilibili.com/3546787010841360
+英文名称　Tactical Takeover
+本版机炮背包由模组根据参考图重新建模，沿用本模组机炮的安装方式。背包模型不含其他游戏的原始网格或贴图。
+
+本模组是非官方修改版。Helldiver-Panda（B站同名） 的署名用于《火线接管》的模组设计与制作。主要改动包括单兵及载具精细指挥、智能 PEEK、缴获与仓库、精英士兵、局部战斗模拟和安装管理。
+
+社区加载器与原整合包
+香草的萌物主（VannilaCat）提供原社区整合包与 avrt.dll 加载器。安装器复用已识别的兼容加载器，或在需要时安装随包附带的加载器。本包未修改该加载器二进制文件。
+
+使用与再分发
+本包供免费、非商业使用。分发随包社区组件时请保留原许可、版权声明和已有署名。修改后再分发时请标明修改版及主要改动。完整条款见同目录 LICENSE.txt。商业用途请先查阅其第 4 条，并向相应权利人取得所需授权。
+
+第三方材料
+署名与第三方素材.txt 保留原社区整合包的署名记录，其中提及的项目并非全部随本包提供。CC-BY-4.0.txt 收录对应许可文本。选配助手所用第三方运行库的声明见 ThirdPartyNotices.txt。游戏、商标、素材与第三方组件归各自权利人，并按各自条款使用。模组署名不代替相关许可，也不表示原作者或游戏开发者为本项目背书。
+
+```
+
+### Community pack and asset credits
+
+Former file `署名与第三方素材.txt`
+
+```text
 ﻿Defilade 社区整合 MOD  ·  Windows 正式版移植测试
 原整合作者  香草的萌物主（VannilaCat）
 
@@ -40,3 +81,5 @@ Sketchfab 186abc9a365b49f7b5639ae1b7c4416e
 
 t64.glb
 T-64 MBT [MAIN BATTLE TANK] by Muhamad Mirza Arrafi, Sketchfab 58321766e5b64399aa2679ca6f6da297, CC BY 4.0. Adapted scale, pivots and game renders.
+
+```
