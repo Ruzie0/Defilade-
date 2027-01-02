@@ -1,4 +1,4 @@
-# PeekReturn 0.6.8 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
+# PeekReturn 0.6.9 | Modified from Tactical Takeover 1.1.1 by Helldiver-Panda. See credits.
 extends CanvasLayer
 # Orders are submitted on the main thread. The optional elite controller owns its weapon separately.
 const CYAN=Color("5de1d6")
@@ -319,57 +319,24 @@ func _button(row,caption,action):
 func _say(message):
  if is_instance_valid(cmd):cmd._note_now(message)
 
-# Reserve the same right and bottom margins as Vehicle Fire Control.
-# Read the optional panels' live rectangles so collapsing VFC returns the space.
-func _dock_obstacle(rects,widget):
- if is_instance_valid(widget) and widget is Control and widget.is_visible_in_tree():
-  var r=widget.get_global_rect()
-  if r.has_area():rects.append(r.grow(7.0))
-
-func _dock_rects(c,size,skip=null):
- var rects=[]
- for pair in [["vfc020","panel"],["vehicle_path_driver","box"]]:
-  if Engine.has_meta(pair[0]):
-   var other=Engine.get_meta(pair[0])
-   if is_instance_valid(other) and other.get(pair[1])!=skip:_dock_obstacle(rects,other.get(pair[1]))
- # Keep the upper-right map clear even when the HUD draws it directly.
- rects.append(Rect2(maxf(0.,size.x-430.),0.,430.,minf(320.,maxf(230.,size.y*.26))))
- for prop in ["_minimap","_mini_map","_build_panel","_build_menu","_unit_panel","_structure_panel","_base_panel","_dossier","_unit_roster","_squad_bar"]:
-  var item=c.get(prop)
-  if item is Control and item.size.x<size.x*.95:_dock_obstacle(rects,item)
- return rects
-
-func _dock_slot(right,bottom,dimensions,rects):
- var slot=Rect2(Vector2(right,bottom)-dimensions,dimensions)
- for pass_id in rects.size()+1:
-  if slot.position.x<8. or slot.position.y<64.:return Vector2.INF
-  var previous=slot.position.y
-  for r in rects:
-   if slot.intersects(r):slot.position.y=r.position.y-dimensions.y
-  if previous==slot.position.y:return slot.position
- return Vector2.INF
-
-func dock_vehicle_path(widget,c):
- arrange(widget,c)
+var hud_layout
 
 func arrange(p,c):
- var size=get_viewport().get_visible_rect().size
- p.reset_size()
- var right=size.x-16.
- var bottom=size.y-76.
- var rects=_dock_rects(c,size,p)
- var pos=_dock_slot(right,bottom,p.size,rects)
- # For short windows try beside the right-hand stack before hiding.
- if not pos.is_finite():
-  var edge=-1.0
-  for r in rects:
-   if r.position.x>size.x*.45 and r.position.x<right and r.end.y>bottom-p.size.y:
-    var candidate=_dock_slot(r.position.x-1.,bottom,p.size,rects)
-    if candidate.is_finite() and candidate.x>edge:
-     pos=candidate
-     edge=pos.x
- if pos.is_finite():p.position=pos.floor()
- else:p.hide()
+ var ranges=null
+ var vfc=Engine.get_meta("vfc020",false)
+ if typeof(vfc)==TYPE_OBJECT and is_instance_valid(vfc) and vfc.has_method("dock_range"):
+  ranges=vfc.panel
+ hud_layout.place(c,p,ranges)
+
+func arrange_range(p,c):
+ var orders=null
+ if is_instance_valid(armour) and is_instance_valid(armour.panel) and armour.panel.visible:
+  orders=armour.panel
+ elif is_instance_valid(air_peek) and is_instance_valid(air_peek.panel) and air_peek.panel.visible:
+  orders=air_peek.panel
+ elif is_instance_valid(guest) and is_instance_valid(guest.panel) and guest.panel.visible:
+  orders=guest.panel
+ hud_layout.place(c,orders,p)
 
 func _process(_dt):
  if not initialized:return
@@ -420,12 +387,12 @@ func _input(e):
   var current=get_tree().current_scene
   if not is_instance_valid(c) and ea.native_client(current):
    msg="Client replica | local vehicle simulation unavailable"
-   current.command._note_now("PeekReturn 0.6.8 | "+msg)
+   current.command._note_now("PeekReturn 0.6.9 | "+msg)
   if is_instance_valid(c):
    msg="Client linked" if guest.connected else ("Client waiting for host" if Net.role==Net.Role.CLIENT else "Ready | select one tank or gunship")
-   c._note_now("PeekReturn 0.6.8 | "+msg)
+   c._note_now("PeekReturn 0.6.9 | "+msg)
   var file=FileAccess.open("user://PeekReturn.log",FileAccess.WRITE)
-  if file:file.store_line("0.6.8 | "+msg)
+  if file:file.store_line("0.6.9 | "+msg)
   return
  if not is_instance_valid(cmd) or _command()!=cmd or _menu():return
  if e is InputEventMouseButton and not e.pressed and suppressed_button==e.button_index:

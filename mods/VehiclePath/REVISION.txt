@@ -1,3 +1,35 @@
+VehiclePath 0.1.7  |  Vehicle HUD v2  |  3 January 2027
+Source 0.1.6 in Ruzie0/Defilade- at a59a50c454b8, under mods/VehiclePath.
+Modified files include main.gd, mod.json, README.txt, REVISION.txt.
+Shared changes cover README.md and START.txt.
+
+The old 76-unit bottom offset and stacking above the range panel could obscure the
+last production row. The strip now uses a 14-unit right margin and a 13-unit bottom
+margin regardless of the other panels. The client report is VehiclePath-017.txt.
+Routing, keyboard handling and session logic are unchanged.
+
+Tests performed
+All 11 vehicle scripts loaded in Godot 4.8 headless with mock game classes.
+The three real mod panels ran against synthetic HUD controls. The suite passed 25 checks
+per viewport at 1280x720, 1920x1080, 2048x1153 and 2560x1440. Checks covered startup,
+roster resizing and removal, scaled and nested controls, the fallback, a tall unit card,
+Sandbox offset, flight and guest panel placement, single-panel cases, fold and expand,
+and bottom-right placement with simulated four- and six-row grids.
+
+Limitations
+The fixed corner may overlap taller menus or unusual UI scales.
+No live Defilade, mod manager, gameplay or multiplayer validation of this build.
+
+Required in-game verification
+Try both toggle states, a digger and a tank with all production rows expanded.
+Check click access to the bottom tiles, including at your normal UI scale, and verify
+existing route and reverse behaviour. Check the client strip separately in a private lobby.
+
+Rollback
+Exit the game and manager. Replace this whole module with 0.1.6 from the saved
+rollback bundle. Restore the full three-module set together for the prior layout.
+
+Previous revision
 VehiclePath 0.1.2 to 0.1.6
 Source Ruzie0/Defilade- 420fff3371dc. Original R2 notices retained.
 Files changed — README.txt, REVISION.txt, main.gd, mod.json, session.gd

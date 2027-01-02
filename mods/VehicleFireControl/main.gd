@@ -157,11 +157,26 @@ func aa_contact(c,hover):
  source="Tracked" if matched else "Last hover"
  return remembered
 
+var hud_layout
+
+func dock_range(c):
+ if is_instance_valid(controller) and controller.has_method("arrange_range"):
+  controller.arrange_range(panel,c)
+ else:
+  hud_layout.place(c,null,panel)
+
 func _ready():
  if Engine.has_meta("vfc020") and is_instance_valid(Engine.get_meta("vfc020")):
   set_process(false)
   set_process_input(false)
   return
+ var layout_script=load(get_script().resource_path.get_base_dir().path_join("hud_layout.gd"))
+ if layout_script==null or not layout_script.can_instantiate():
+  set_process(false)
+  set_process_input(false)
+  push_error("Vehicle Fire Control: missing or invalid hud_layout.gd")
+  return
+ hud_layout=layout_script.new()
  Engine.set_meta("vfc020",self)
  canvas=CanvasLayer.new()
  canvas.layer=23
@@ -240,7 +255,7 @@ func _ready():
  conflict.hide()
  status=label(Color("cfc7b5"))
  status.hide()
- print("[VFC] 0.3.5 ready")
+ print("[VFC] 0.3.6 ready")
 
 
 func _frame(p):
@@ -512,9 +527,7 @@ func _process(dt):
   row.tooltip_text=row.text+"\n"+("Skirmish reference. " if b[4] else "")+"Display only. Click again for auto."
   row.modulate=Color("cfe2e7") if b[3]==CYAN else (Color("f8dfa8") if b[3]==GOLD else Color("ffbfa6"))
   row.set_pressed_no_signal(i==active)
- panel.reset_size()
- var size=get_viewport().get_visible_rect().size
- panel.position=Vector2(maxf(4,size.x-panel.size.x-16),maxf(4,(size.y-panel.size.y)-76))
+ dock_range(g.command)
  if not pending.is_empty() and Time.get_ticks_msec()>=pending.until:
   var now=flags(unit)
   var changes=[]

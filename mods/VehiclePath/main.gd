@@ -1,4 +1,4 @@
-# Vehicle Path 0.1.6. Modified from Helldiver-Panda's Tactical Takeover via PeekReturn.
+# Vehicle Path 0.1.7. Modified from Helldiver-Panda's Tactical Takeover via PeekReturn.
 extends Node
 var seat
 var layer
@@ -71,7 +71,7 @@ func _install():
  _switch(false)
  set_process(true)
  set_process_input(true)
- print("[Vehicle Path] 0.1.6 ready")
+ print("[Vehicle Path] 0.1.7 ready")
 
 func _exit_tree():
  if Engine.get_meta("vehicle_path_driver",false)==self:Engine.remove_meta("vehicle_path_driver")
@@ -153,16 +153,13 @@ func _process(_dt):
  elif d.net_puppet:hint.text="Client • Ctrl + drag route"
  elif enabled:hint.text="R  •  Reverse here"
  else:hint.text="Ctrl + drag  •  Path"
+ _dock_reverse()
+
+func _dock_reverse():
  box.reset_size()
  var size=get_viewport().get_visible_rect().size
- var bottom=size.y-76
- if Engine.has_meta("vfc020"):
-  var vfc=Engine.get_meta("vfc020")
-  if is_instance_valid(vfc) and is_instance_valid(vfc.get("panel")) and vfc.panel.visible:bottom=minf(bottom,vfc.panel.position.y-5)
- box.position=Vector2(maxf(4,size.x-box.size.x-16),maxf(4,bottom-box.size.y))
- var dock=_peek()
- if is_instance_valid(dock) and dock.has_method("arrange") and dock.has_method("dock_vehicle_path"):
-  dock.dock_vehicle_path(box,d.game.command)
+ # Keep R in the same corner regardless of range rows or selection type.
+ box.position=Vector2(maxf(4,size.x-box.size.x-14),maxf(4,size.y-box.size.y-13)).floor()
 
 func _over_ui():
  var view=get_viewport()
@@ -394,7 +391,7 @@ func _skin(b):
   b.add_theme_stylebox_override(state,style)
 
 # Report signatures, never invoke candidate methods. Inspect only selected vehicle state.
-const REPORT="user://VehiclePath-016.txt"
+const REPORT="user://VehiclePath-017.txt"
 var sample_id=0
 var report_lines=0
 var next_read=0
@@ -441,7 +438,7 @@ func sample_client(d,key=false):
   previous_state=""
   last_position=Vector3.INF
   observed_fields.clear()
-  report("VehiclePath 0.1.6 client replica "+str(sample_id))
+  report("VehiclePath 0.1.7 client replica "+str(sample_id))
   inspect_object("command",d.game.command,false)
   inspect_object("network",d.game.net_game.command,false)
   inspect_object("vehicle",d,true)

@@ -1,0 +1,32 @@
+VehicleFireControl 0.3.6  |  Vehicle HUD v2  |  3 January 2027
+Source 0.3.5 in Ruzie0/Defilade- at a59a50c454b8, under mods/VehicleFireControl.
+Modified files include main.gd, hud_layout.gd (new), mod.json, README.txt, REVISION.txt (new).
+Shared changes cover README.md and START.txt.
+
+A fixed bottom-right offset placed the range panel over long production grids.
+The panel now shares the orders anchor with PeekReturn when installed, separated by
+8 viewport units. With no orders visible it takes the first slot. A local copy of
+hud_layout.gd keeps this module independent. All range and pin logic is unchanged.
+
+Tests performed
+All 11 vehicle scripts loaded in Godot 4.8 headless with mock game classes.
+The three real mod panels ran against synthetic HUD controls. The suite passed 25 checks
+per viewport at 1280x720, 1920x1080, 2048x1153 and 2560x1440. Checks covered startup,
+roster resizing and removal, scaled and nested controls, the fallback, a tall unit card,
+Sandbox offset, flight and guest panel placement, single-panel cases, fold and expand,
+and bottom-right placement with simulated four- and six-row grids.
+
+Limitations
+Native icon geometry in 0.1.287 has not been confirmed. Missing or custom-drawn
+icons use a proportional fallback. Very crowded layouts may overlap. Check the
+[VehicleHUD v2] messages in godot.log for the measured bounds or fallback status.
+No live Defilade, mod manager, gameplay or multiplayer validation of this build.
+
+Required in-game verification
+Check expansion, collapse, AA profile selection, visibility after deselection and
+selection changes with and without PeekReturn. Check the lowest production row in
+Frontlines and the spawn palette in Sandbox. Verify manually as host and guest.
+
+Rollback
+Exit the game and manager. Replace this whole module with 0.3.5 from the saved
+rollback bundle. Restore the full three-module set together for the prior layout.

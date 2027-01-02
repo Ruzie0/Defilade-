@@ -1,1 +1,1 @@
-{"id":"vehicle_fire_control","name":"Vehicle Fire Control","version":"0.3.5","author":"VFC","description":"Local range overlay with Shift + right-click AA range pin. Multiplayer testing pending.","priority":51,"depends":[],"entry":"main.gd","packs":[],"patches":""}
+{"id":"vehicle_fire_control","name":"Vehicle Fire Control","version":"0.3.6","author":"VFC","description":"Local range overlay with Shift + right-click AA range pin. Multiplayer testing pending.","priority":51,"depends":[],"entry":"main.gd","packs":[],"patches":""}

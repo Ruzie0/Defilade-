@@ -1,5 +1,5 @@
-PEEKRETURN 0.6.8    |    ENGLISH STANDALONE TEST BUILD
-Target: Defilade Steam v0.1.283 on Windows with a working script mod loader.
+PEEKRETURN 0.6.9    |    ENGLISH STANDALONE TEST BUILD
+HUD target v0.1.287 on Windows. Live verification pending. Keep hud_layout.gd in this folder.
 Separate VFC handles the range line. It includes vehicle logic
 adapted from the provided Tactical Takeover 1.1.1 scripts. No BattlefieldLoot
 installation is required. No loader, DLL or game assets are included.
@@ -26,10 +26,9 @@ messages are used and the remote guest panel has no hull switch.
 
 Tank quick test
 Start Sandbox combat (Into the Fight) before selecting a single friendly
-tank. Leave first-person/direct control. The orders panel docks at the lower right above
-Vehicle Fire Control and Vehicle Path when installed. It follows their visible
-sizes and moves down when they close. On short screens it can move beside
-the stack or hide if space runs out. Close Build mode to restore the panel. Select a target priority or leave
+tank. Leave first-person/direct control. The orders panel follows the group icons.
+Vehicle Fire Control appears below it. In Sandbox the pair shifts right to
+clear the spawn palette. Close Build mode to restore the panel. Select a target priority or leave
 Game Default. Threat Vehicles First ranks combat vehicles, infantry, then
 support vehicles. All Vehicles First includes transports. Infantry First
 favours infantry. Priorities govern automatic search.

@@ -1,4 +1,6 @@
-Vehicle Fire Control 0.3.5 • Compact range panel
+Vehicle Fire Control 0.3.6 • Compact range panel
+Install the entire folder including hud_layout.gd. The range panel appears below
+PeekReturn or directly below the unit icons when used alone. See REVISION.txt.
 Close Defilade. Move the previous VehicleFireControl folder outside mods.
 Copy the VehicleFireControl folder into Defilade/mods so mods/VehicleFireControl/main.gd exists.
 Enable Vehicle Fire Control and restart. Leave PeekReturn and VehiclePath unchanged.

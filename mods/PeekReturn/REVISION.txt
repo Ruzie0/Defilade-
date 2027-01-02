@@ -1,3 +1,40 @@
+PeekReturn 0.6.9  |  Vehicle HUD v2  |  3 January 2027
+Source 0.6.8 in Ruzie0/Defilade- at a59a50c454b8, under mods/PeekReturn.
+Modified files include controller.gd, main.gd, hud_layout.gd (new), mod.json, README.txt, REVISION.txt.
+Shared changes cover README.md and START.txt.
+
+The ground, flight and co-op orders panels share the new placement code.
+The old stack started at the lower-right edge and could cover the production grid.
+The new anchor uses visible roster and squad bar bounds, sampled at most every 100 ms
+unless the command, viewport or Sandbox state changes. The normal gap is 14 viewport
+units below the icons. The range panel follows 8 units below the orders panel.
+Sandbox reserves space for the spawn palette. A crowded stack can move sideways.
+No movement, targeting, session or input logic changed.
+
+Tests performed
+All 11 vehicle scripts loaded in Godot 4.8 headless with mock game classes.
+The three real mod panels ran against synthetic HUD controls. The suite passed 25 checks
+per viewport at 1280x720, 1920x1080, 2048x1153 and 2560x1440. Checks covered startup,
+roster resizing and removal, scaled and nested controls, the fallback, a tall unit card,
+Sandbox offset, flight and guest panel placement, single-panel cases, fold and expand,
+and bottom-right placement with simulated four- and six-row grids.
+
+Limitations
+Native icon geometry in 0.1.287 has not been confirmed. Missing or custom-drawn
+icons use a proportional fallback. Very crowded layouts may overlap. Check the
+[VehicleHUD v2] messages in godot.log for the measured bounds or fallback status.
+No live Defilade, mod manager, gameplay or multiplayer validation of this build.
+
+Required in-game verification
+Check ground and flight controls, switch units, change the number of icon rows and
+verify the buttons remain clickable. Check the group icons and unit card at your HUD scale.
+Repeat with and without Vehicle Fire Control, and check the co-op panel in a private test.
+
+Rollback
+Exit the game and manager. Replace this whole module with 0.6.8 from the saved
+rollback bundle. Restore the full three-module set together for the prior layout.
+
+Previous revision
 PeekReturn 0.6.4 to 0.6.8
 Source Ruzie0/Defilade- 420fff3371dc. Original R2 notices retained.
 Files changed — README.txt, REVISION.txt, armour.gd, controller.gd, flight.gd, front.gd, main.gd, mod.json, session.gd

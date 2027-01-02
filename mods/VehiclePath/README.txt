@@ -1,4 +1,4 @@
-VEHICLE PATH 0.1.6   /   Standalone test build
+VEHICLE PATH 0.1.7   /   Standalone test build
 For Defilade with a working script mod loader. Based on the 0.1.283 interfaces.
 Close the game. Copy the VehiclePath folder into Defilade/mods, giving mods/VehiclePath/main.gd.
 Enable Vehicle Path in the manager. Disable BattlefieldLoot and other R-key
@@ -23,10 +23,11 @@ Native stopping tolerance, terrain, tracks, cover and path rejection apply.
 If you see the original reverse action too, switch OFF and check for duplicate
 R bindings. Native keyboard polling and physical movement need live testing.
 
-Optional PeekReturn 0.6.8 handles Ctrl-drag for its supported vehicles when
+Optional PeekReturn 0.6.9 handles Ctrl-drag for its supported vehicles when
 active, preserving Smart Peek. R to cursor replaces its active movement and
 turns off Smart Peek and Wait Until Clear for that vehicle. Re-enable as needed.
-Vehicle Fire Control 0.3.4 is optional. The strip sits above its panel.
+Vehicle Fire Control 0.3.6 is optional. The strip stays at the far bottom right.
+See REVISION.txt for HUD checks and the new client report name.
 Full reverse requires a locally simulated vehicle. Network replicas get route input and diagnostics.
 Tested with simulated Godot 4.8 vehicle and session objects only.
 
